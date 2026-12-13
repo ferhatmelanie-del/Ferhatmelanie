@@ -61,8 +61,9 @@ document.getElementById('f').addEventListener('submit', async (e)=>{
  const cocuk=document.getElementById('cocuk').value;
  const durum=durumEl.value;
  const mesaj=document.getElementById('mesaj').value.trim();
- const durumFR = durum === 'Geliyorum' ? 'Je viens' : 'Je ne peux pas venir';
- lastText=`Merhaba, ben ${isim} - ${durum} / ${durumFR} - Kişi / Nombre de personnes: ${kisi} - Çocuk / Nombre d'enfants: ${cocuk}`+(mesaj?` - Mesaj / Message: ${mesaj}`:"") + `\nBonjour, je suis ${isim} - ${durumFR} - Nombre de personnes: ${kisi} - Nombre d'enfants: ${cocuk}`+(mesaj?` - Message: ${mesaj}`:"");
+  const durumFR = durum === 'Geliyorum' ? 'Je viens' : 'Je ne peux pas venir';
+ const durumEmoji = durum === 'Geliyorum' ? '🤍' : '✖';
+ lastText = '🤍 Ferhat & Melanie - 15 Mai 2027' + String.fromCharCode(10) + '✨ RSVP / Cevap' + String.fromCharCode(10) + String.fromCharCode(10) + '👤 ' + isim + String.fromCharCode(10) + durumEmoji + ' ' + durum + ' / ' + durumFR + String.fromCharCode(10) + '👥 Kişi / Personnes: ' + kisi + String.fromCharCode(10) + '👶 Çocuk / Enfants: ' + cocuk + (mesaj ? String.fromCharCode(10) + '💬 Mesaj / Message: ' + mesaj : '') + String.fromCharCode(10) + String.fromCharCode(10) + 'Merci / Teşekkürler 🤍';
  document.getElementById('msg').textContent="Kaydediliyor... / Enregistrement...";
  try{ const fd=new URLSearchParams(); fd.append('isim',isim); fd.append('kisi',kisi); fd.append('cocuk',cocuk); fd.append('durum',durum); fd.append('mesaj',mesaj); await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()}); }catch(err){}
  document.getElementById('msg').textContent="Cevabın kaydedildi, şimdi WhatsApp açılacak. / Réponse enregistrée, WhatsApp va s'ouvrir.";
