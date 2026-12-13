@@ -28,7 +28,7 @@ label{display:block;margin:14px 0 6px;font-weight:bold} input,select,textarea{wi
 <button class="btn btn2" type="button" id="wa" style="display:none">WhatsApp'ı Aç</button>
 </form><p class="muted">Teşekkürler! • Merci !</p></div>
 <script>
-const ENDPOINT="https://script.google.com/macros/s/AKfycbwqgmD4Y6Ghd0f8pFE1u3rpkUUscs8lvF9kSiznu9pmWbiyoSOJWK5EN7SJmJUsDdsf/exec";
+const ENDPOINT="https://script.google.com/macros/s/AKfycbxByVujQseoGpqDnkd7cfk3krZFzMfcQyY175vCBZ9WwbCL0HglIg33X62CjVfu_9OEUw/exec";
 const WA="33749251620";
 let lastText="";
 document.getElementById('f').addEventListener('submit', async (e)=>{
@@ -40,7 +40,7 @@ document.getElementById('f').addEventListener('submit', async (e)=>{
  const mesaj=document.getElementById('mesaj').value.trim();
  lastText=`Merhaba, ben ${isim} - ${durum} - Kişi: ${kisi} - Çocuk: ${cocuk}`+(mesaj?` - Mesaj: ${mesaj}`:"");
  document.getElementById('msg').textContent="Kaydediliyor...";
- try{ await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({isim:isim, kisi:kisi, cocuk:cocuk, durum:durum, mesaj:mesaj})}); }catch(err){}
+ try{ const fd=new URLSearchParams(); fd.append('isim',isim); fd.append('kisi',kisi); fd.append('cocuk',cocuk); fd.append('durum',durum); fd.append('mesaj',mesaj); await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()}); }catch(err){}
  document.getElementById('msg').textContent="Cevabın kaydedildi, şimdi WhatsApp açılacak.";
  document.getElementById('wa').style.display="block";
  window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(lastText),"_blank");
