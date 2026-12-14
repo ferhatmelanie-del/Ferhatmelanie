@@ -176,7 +176,17 @@ function tick(){const t=new Date('2027-05-15T16:00:00');let d=Math.max(0,t-new D
 setInterval(tick,1000);tick();
 function buildWaText(d){
   const kat = d.status==='yes' ? 'Geliyorum / Je viens' : 'Gelemiyorum / Je ne pourrai pas venir';
-  return `Merhaba Ferhat & Melanie, ben ${d.name}. 15 Mayis 2027 dugunu icin RSVP: ${kat}. Kisi sayisi: ${d.guests}. Cocuk: ${d.children||0}. Mesaj: ${d.message || '-'} / Bonjour Ferhat & Melanie, c'est ${d.name}. RSVP pour le mariage du 15 mai 2027 : ${kat}. Nombre de personnes : ${d.guests}. Enfants : ${d.children||0}. Message : ${d.message || '-'}`;
+  return `💌 DÜĞÜN RSVP • RÉPONSE
+
+Merhaba Ferhat & Melanie,
+
+İsim / Nom : ${d.name}
+Katılım / Présence : ${kat}
+Kişi sayısı / Nombre de personnes : ${d.guests}
+Çocuk / Enfants : ${d.children||0}
+Mesaj / Message : ${d.message || '-'}
+
+Sevgiler / Amitiés`;
 }
 function openWhatsApp(){
   if(!lastData){alert('Önce isminizi yazıp Gönder tuşuna basın / Veuillez d’abord écrire votre nom puis appuyer sur Envoyer');return;}
@@ -184,8 +194,8 @@ function openWhatsApp(){
   window.open('https://wa.me/?text='+text, '_blank');
 }
 async function sendToSheet(d){
-  // Script Türkçe bekliyor: isim, durum, kisi, cocuk, mesaj
-  // durum mutlaka "Geliyorum" / "Gelemiyorum" olmalı, yoksa doGet saymıyor
+  // Tek POST kullanılır; önceki sürüm aynı RSVP'yi üç ayrı yöntemle
+  // göndererek tabloda mükerrer satır oluşturabiliyordu.
   const durum = d.status==='yes' ? 'Geliyorum' : 'Gelemiyorum';
   const sheetData = {
     isim: d.name || '',
@@ -193,36 +203,33 @@ async function sendToSheet(d){
     kisi: d.guests || '',
     cocuk: d.children || '0',
     mesaj: d.message || '',
-    // eski İngilizce isimler de dursun, geriye uyumlu olsun
+    // Eski İngilizce alan adlarıyla geriye uyumluluk
     name: d.name || '',
     status: d.status || '',
     guests: d.guests || '',
     children: d.children || '0',
     message: d.message || ''
   };
-  // 1. YÖNTEM: fetch POST - en güvenilir
-  try{
-    const body = new URLSearchParams(sheetData);
-    await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body: body.toString()});
-  }catch(e){}
-  // 2. YÖNTEM: Gizli form ile POST
-  try{
-    const form=document.createElement('form');
-    form.method='POST'; form.action=SCRIPT_URL; form.target='hidden_iframe'; form.style.display='none';
-    Object.keys(sheetData).forEach(k=>{
-      const inp=document.createElement('input'); inp.name=k; inp.value=sheetData[k]; form.appendChild(inp);
-    });
-    let iframe=document.getElementById('hidden_iframe');
-    if(!iframe){iframe=document.createElement('iframe'); iframe.id='hidden_iframe'; iframe.name='hidden_iframe'; iframe.style.display='none'; document.body.appendChild(iframe);}
-    document.body.appendChild(form); form.submit(); setTimeout(()=>form.remove(),2000);
-  }catch(e){}
-  // 3. YÖNTEM: sendBeacon POST
-  try{
-    const fd=new FormData();
-    Object.keys(sheetData).forEach(k=>fd.append(k, sheetData[k]));
-    navigator.sendBeacon(SCRIPT_URL, fd);
-  }catch(e){}
-  // NOT: doGet yazmıyor, sadece okuyor, o yüzden GET ile göndermiyoruz
+  const form=document.createElement('form');
+  form.method='POST';
+  form.action=SCRIPT_URL;
+  form.target='hidden_iframe';
+  form.style.display='none';
+  Object.keys(sheetData).forEach(k=>{
+    const inp=document.createElement('input');
+    inp.type='hidden'; inp.name=k; inp.value=sheetData[k];
+    form.appendChild(inp);
+  });
+  let iframe=document.getElementById('hidden_iframe');
+  if(!iframe){
+    iframe=document.createElement('iframe');
+    iframe.id='hidden_iframe'; iframe.name='hidden_iframe';
+    iframe.style.display='none'; document.body.appendChild(iframe);
+  }
+  document.body.appendChild(form);
+  form.submit();
+  setTimeout(()=>form.remove(),3000);
+  return true; // Tarayıcı POST isteğini başlattı; Apps Script yanıtı CORS nedeniyle doğrulanamaz.
 }
 async function sendRSVP(){
   const name=document.getElementById('name').value.trim();
@@ -237,7 +244,7 @@ async function sendRSVP(){
   await sendToSheet(lastData);
   document.getElementById('success').style.display='block';
   document.getElementById('waBtn').style.display='block';
-  document.getElementById('statusText').innerHTML='Tabloya gönderim denendi. Şimdi WhatsApp açılıyor...<br>Envoi au tableau tenté. WhatsApp s’ouvre maintenant...<br>Si WhatsApp ne s’ouvre pas, appuyez sur le bouton vert.';
+  document.getElementById('statusText').innerHTML='Tabloya tek gönderim isteği iletildi. Şimdi WhatsApp açılıyor...<br>Une seule demande a été envoyée au tableau. WhatsApp va s’ouvrir...';
   btn.disabled=false; btn.textContent='Tekrar Gönder / Renvoyer';
   setTimeout(()=>{ openWhatsApp(); }, 600);
 }
